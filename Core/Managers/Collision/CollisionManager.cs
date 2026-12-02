@@ -23,55 +23,41 @@ public class CollisionManager : IUpdate, IDraw
         _cold.Remove(collision);
     }
 
-    public ICollision CheckCollision(ICollision a)
-    { 
-        ICollision b = CheckClaytonsCollision(a);
-        if (b is null) 
-            return null;
-
-        if (!IsCollisionWeCareAbout(a.CollisionType, b.CollisionType))
-            return null;
-
-        // Optimize by checking smaller collection first to minimize iterations
-        var (outerRects, innerRects) = a.CollisionRectangles.Length <= b.CollisionRectangles.Length 
-            ? (a.CollisionRectangles, b.CollisionRectangles)
-            : (b.CollisionRectangles, a.CollisionRectangles);
-
-        foreach (var rectOuter in outerRects)
-        {
-            foreach (var rectInner in innerRects)
-            {
-                if (rectOuter.Intersects(rectInner))
-                    return b;
-            }
-        }
-
-        return null;
-    }
+    public ICollision CheckCollision(ICollision a) => FindCollision(a, movement: false);
 
     /// <summary>
     /// Check collision specifically for movement blocking (used by CanMoveTo and CheckMoveTo)
     /// </summary>
-    public ICollision CheckMovementCollision(ICollision a)
-    { 
-        ICollision b = CheckClaytonsCollision(a);
-        if (b is null) 
+    public ICollision CheckMovementCollision(ICollision a) => FindCollision(a, movement: true);
+
+    private ICollision FindCollision(ICollision a, bool movement)
+    {
+        if (a is null)
             return null;
 
-        if (!IsMovementBlockingCollision(a.CollisionType, b.CollisionType))
-            return null;
-
-        // Optimize by checking smaller collection first to minimize iterations
-        var (outerRects, innerRects) = a.CollisionRectangles.Length <= b.CollisionRectangles.Length 
-            ? (a.CollisionRectangles, b.CollisionRectangles)
-            : (b.CollisionRectangles, a.CollisionRectangles);
-
-        foreach (var rectOuter in outerRects)
+        foreach (var b in _cold.Concat(_hot))
         {
-            foreach (var rectInner in innerRects)
+            if (b is null || ReferenceEquals(b, a) || !b.Clayton.Intersects(a.Clayton))
+                continue;
+
+            bool blocksOrCollides = movement
+                ? IsMovementBlockingCollision(a.CollisionType, b.CollisionType)
+                : IsCollisionWeCareAbout(a.CollisionType, b.CollisionType);
+            if (!blocksOrCollides)
+                continue;
+
+            // Optimize by checking smaller collection first to minimize iterations
+            var (outerRects, innerRects) = a.CollisionRectangles.Length <= b.CollisionRectangles.Length
+                ? (a.CollisionRectangles, b.CollisionRectangles)
+                : (b.CollisionRectangles, a.CollisionRectangles);
+
+            foreach (var rectOuter in outerRects)
             {
-                if (rectOuter.Intersects(rectInner))
-                    return b;
+                foreach (var rectInner in innerRects)
+                {
+                    if (rectOuter.Intersects(rectInner))
+                        return b;
+                }
             }
         }
 
@@ -195,6 +181,7 @@ public class CollisionManager : IUpdate, IDraw
             (CollisionType.Player,              CollisionType.Wall)             => true,
             (CollisionType.Player,              CollisionType.Mount)            => true,
             (CollisionType.Player,              CollisionType.Turret)           => true,
+            (CollisionType.Player,              CollisionType.Boss)              => true,
             (CollisionType.Player,              CollisionType.ProjectilePlayer) => false,
             (CollisionType.Player,              CollisionType.ProjectileEnemy)  => true,
             (CollisionType.Player,              CollisionType.Mobile)           => true,
@@ -304,5 +291,6 @@ public enum CollisionType
     Player,
     Mobile,
     JetFighter,
-    WeaponSpawn
+    WeaponSpawn,
+    Boss
 }

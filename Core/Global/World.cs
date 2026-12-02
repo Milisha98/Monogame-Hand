@@ -33,6 +33,7 @@ internal class World
     public ExplosionManager     ExplosionManager    { get; set; } = new ExplosionManager();
     public SmokeManager         SmokeManager        { get; set; } = new SmokeManager();
     public WeaponSpawnManager   WeaponSpawnManager  { get; set; } = new WeaponSpawnManager();
+    public AnnouncementManager AnnouncementManager  { get; set; } = new AnnouncementManager();
 
-    
+
     }

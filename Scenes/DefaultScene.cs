@@ -29,6 +29,7 @@ internal class DefaultScene : IScene
 
         _hud = new Hud(Global.World.Player);
         _hud.LoadContent(contentManager);
+        Global.World.AnnouncementManager.LoadContent(contentManager);
 
         Global.World.TurretManager.LoadContent(contentManager);
         Global.World.SideGunManager.LoadContent(contentManager);
@@ -63,6 +64,7 @@ internal class DefaultScene : IScene
 
         // Update Boss
         Global.World.Boss.Update(gameTime);
+        Global.World.AnnouncementManager.Update(gameTime);
 
         // Move Camera to lock on the Player
         Global.World.Camera.Position = new(Global.World.Camera.Position.X, Global.World.Player.MapPosition.Y - CameraOffsetY);
@@ -97,6 +99,7 @@ internal class DefaultScene : IScene
 
         spriteBatch.Begin();
         _hud.Draw(spriteBatch);
+        Global.World.AnnouncementManager.Draw(spriteBatch);
         spriteBatch.End();
     }
     public void OnChangeSceneStart()

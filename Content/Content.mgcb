@@ -44,6 +44,13 @@
 /processorParam:TextureFormat=Compressed
 /build:File.spritefont
 
+#begin Announcement.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Announcement.spritefont
+
 #begin GameIcons.png
 /importer:TextureImporter
 /processor:TextureProcessor

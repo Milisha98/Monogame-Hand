@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Hands.GameObjects.Enemies.Boss;
-public class Boss : ILoadContent, IMapPosition, ISleep, IUpdate, IDraw
+public class Boss : ILoadContent, IMapPosition, ISleep, IUpdate, IDraw, ICollision
 {
     const float Width = 896;
     const float Height = 320;
@@ -148,6 +148,17 @@ public class Boss : ILoadContent, IMapPosition, ISleep, IUpdate, IDraw
 
     #endregion
 
+    #region ICollision
+
+    public Rectangle Clayton => new(MapPosition.ToPoint(), Dimensions.ToPoint());
+    public Rectangle[] CollisionRectangles => [Clayton];
+    public CollisionType CollisionType => CollisionType.Boss;
+    public bool IsHot => false;
+    public bool ShouldRemoveOnCollision => false;
+    public void OnCollide(ICollision other) { }
+
+    #endregion
+
     #region IUpdate
 
     public void Update(GameTime gameTime)
@@ -204,9 +215,13 @@ public class Boss : ILoadContent, IMapPosition, ISleep, IUpdate, IDraw
     public void OnSisterAwake()
     {
         if (State == BossState.Destroyed) return;
-        
+
+        if (IsAsleep)
+            Global.World.AnnouncementManager.Show("MaryAI has Awakened");
+
         State = BossState.Active;
         IsAsleep = false;
+        Global.World.CollisionManager.Register(this);
 
         // Start Phase 1 when boss wakes up
         _currentPhaseHandler?.OnEnter(this, _keys);
@@ -245,17 +260,22 @@ public class Boss : ILoadContent, IMapPosition, ISleep, IUpdate, IDraw
         {
             // No more phases, boss fight is complete
             State = BossState.Destroyed;
+            Global.World.CollisionManager.UnRegister(this);
             return;
         }
         
         // Exit current phase
         _currentPhaseHandler.OnExit(this, _keys);
-        
+        var previousPhase = _currentPhase;
+
         // Transition to next phase
         _currentPhase = nextPhase.Value;
         if (_phaseHandlers.TryGetValue(_currentPhase, out var newPhaseHandler))
         {
             _currentPhaseHandler = newPhaseHandler;
+            if (previousPhase == BossPhase.Phase1_ChaosKeys && _currentPhase == BossPhase.Phase2_SpellShutdown)
+                Global.World.AnnouncementManager.Show("Hack the Password");
+
             _currentPhaseHandler.OnEnter(this, _keys);
         }
         else
@@ -263,9 +283,10 @@ public class Boss : ILoadContent, IMapPosition, ISleep, IUpdate, IDraw
             // Phase not implemented yet, end boss fight
             _currentPhaseHandler = null;
             State = BossState.Destroyed;
+            Global.World.CollisionManager.UnRegister(this);
         }
     }
-    
+
     /// <summary>
     /// Gets the current boss phase
     /// </summary>
