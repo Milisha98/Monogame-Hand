@@ -1,4 +1,5 @@
 ﻿using Hands.Core;
+using Hands.GameObjects;
 using Hands.GameObjects.Tiles;
 using Microsoft.Xna.Framework.Content;
 
@@ -13,6 +14,7 @@ internal class DefaultScene : IScene
 
     // Tiles
     private readonly Tiler _tiler = new();
+    private Hud _hud;
 
     public ScenesEnum Scene => ScenesEnum.Default;
 
@@ -24,6 +26,9 @@ internal class DefaultScene : IScene
         Global.World.Player = new();
         Global.World.Player.LoadContent(contentManager);
         Global.World.CollisionManager.Register(Global.World.Player);
+
+        _hud = new Hud(Global.World.Player);
+        _hud.LoadContent(contentManager);
 
         Global.World.TurretManager.LoadContent(contentManager);
         Global.World.SideGunManager.LoadContent(contentManager);
@@ -51,6 +56,7 @@ internal class DefaultScene : IScene
         Global.World.SleepManager.Update(gameTime);
         Global.World.ProjectileManager.Update(gameTime);
         Global.World.CollisionManager.Update(gameTime);
+        _hud.Update(gameTime);
         Global.World.ExplosionManager.Update(gameTime);
         Global.World.SmokeManager.Update(gameTime);
         Global.World.WeaponSpawnManager.Update(gameTime);
@@ -87,6 +93,10 @@ internal class DefaultScene : IScene
             Global.World.CollisionManager.Draw(spriteBatch);
         }
 
+        spriteBatch.End();
+
+        spriteBatch.Begin();
+        _hud.Draw(spriteBatch);
         spriteBatch.End();
     }
     public void OnChangeSceneStart()

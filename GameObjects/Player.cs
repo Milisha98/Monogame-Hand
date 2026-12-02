@@ -219,6 +219,7 @@ internal class Player : IGameObject, IMapPosition, ICollision
     public Vector2 Center               => MapPosition - Size48.Center; // Center of collision box
     public float MovementSpeed          { get; set; } = 0.35f;
     public int Health                   { get; private set; } = MAX_HEALTH;
+    public int MaxHealth                => MAX_HEALTH;
     public bool IsAlive                 => Health > 0;
 
     public Texture2D Texture            { get; private set; }
