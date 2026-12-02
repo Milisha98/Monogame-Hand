@@ -14,7 +14,7 @@ using System.Linq;
 namespace Hands.GameObjects;
 internal class Player : IGameObject, IMapPosition, ICollision
 {
-    const int MAX_HEALTH = int.MaxValue;
+    const int MAX_HEALTH = 5; //int.MaxValue;
     private readonly Tween _startTween;
     private Vector2 _shadowOffset = new Vector2(0, 0);
     private float _height = 0;

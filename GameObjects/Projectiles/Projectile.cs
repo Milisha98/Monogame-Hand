@@ -22,7 +22,7 @@ internal class Projectile : IUpdate, IDraw, IMapPosition, ICollision
     public void Update(GameTime gameTime)
     {
         Vector2 v = _info.Vector;
-        MapPosition += v;
+        MapPosition += v * (float)gameTime.ElapsedGameTime.TotalSeconds * 60f;
 
         // Mark for deletion if the projectile that are off the screen
         if (Math.Abs(MapPosition.Y - Global.World.Player.MapPosition.Y) > Global.Graphics.RenderHeight)
@@ -44,7 +44,6 @@ internal class Projectile : IUpdate, IDraw, IMapPosition, ICollision
         var explosionInfo = new ExplosionInfo(Center, 8);
         Global.World.ExplosionManager.Register(explosionInfo);
         Global.World.ProjectileManager.Unregister(this);
-        Global.World.CollisionManager.UnRegister(this);
 
     }
 

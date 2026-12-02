@@ -137,14 +137,16 @@ public class Phase2SpellShutdown : IBossPhase
         
         foreach (var keyString in safeZoneKeyStrings)
         {
-            var key = FindKeyByString(keyString, keys);
-            if (key != null && key != _currentTargetKey) // Keep target key registered
+            foreach (var key in FindKeysByString(keyString, keys))
             {
+                if (key == _currentTargetKey) // Keep target key registered
+                    continue;
+
                 System.Diagnostics.Debug.WriteLine($"Phase2: Deregistering safe zone key '{keyString}' (Character: '{key.Character}', KeyText: '{key.KeyText}')");
-                
+
                 // Clear callback first to prevent retaliation
                 key.OnInterrupted = null;
-                
+
                 // Then unregister from collision manager
                 Global.World.CollisionManager.UnRegister(key);
             }
@@ -158,8 +160,7 @@ public class Phase2SpellShutdown : IBossPhase
         
         foreach (var keyString in safeZoneKeyStrings)
         {
-            var key = FindKeyByString(keyString, keys);
-            if (key != null)
+            foreach (var key in FindKeysByString(keyString, keys))
             {
                 Global.World.CollisionManager.Register(key);
                 key.OnInterrupted = () => OnIncorrectKeyHit(key); // Reset to incorrect hit handler
@@ -238,17 +239,17 @@ public class Phase2SpellShutdown : IBossPhase
         return foundKey;
     }
     
-    private Key FindKeyByString(string keyString, List<Key> keys)
+    private IEnumerable<Key> FindKeysByString(string keyString, List<Key> keys)
     {
         // First try to match by KeyText (works for special keys like Space, Alt, etc.)
-        var keyByText = keys.FirstOrDefault(key => 
-            string.Equals(key.KeyText, keyString, StringComparison.OrdinalIgnoreCase));
-        
-        if (keyByText != null)
-            return keyByText;
-        
+        var keysByText = keys.Where(key =>
+            string.Equals(key.KeyText, keyString, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        if (keysByText.Count > 0)
+            return keysByText;
+
         // Fallback to Character matching for regular letter/number keys
-        return keys.FirstOrDefault(key => 
+        return keys.Where(key =>
             string.Equals(key.Character.ToString(), keyString, StringComparison.OrdinalIgnoreCase));
     }
     

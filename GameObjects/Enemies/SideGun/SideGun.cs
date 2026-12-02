@@ -244,6 +244,7 @@ internal class SideGun : IUpdate, IDraw, IMapPosition, ISleep, ICollision
 
         Global.World.CollisionManager.UnRegister(this);
         State = SideGunState.Destroyed;
+        Global.World.SleepManager.Unregister(this);
 
         var smokeRadius = 32f * 1.5f;
         var smokeParticleCount = (int)(25 * 1.5f);

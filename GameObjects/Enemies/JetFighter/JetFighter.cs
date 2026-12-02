@@ -122,9 +122,7 @@ internal class JetFighter : IUpdate, IDraw, IMapPosition, ISleep, ICollision
 
         // Jet fighter collision causes immediate destruction
         State = JetFighterState.Destroyed;
-
-        Global.World.CollisionManager.UnRegister(this);
-        Manager.Unregister(this); // Remove from JetFighterManager
+        Manager.Unregister(this);
 
         Explode();
         Smoke();

@@ -99,9 +99,11 @@ internal class ProjectileManager : ILoadContent, IUpdate, IDraw
     {
         lock (_projectilesLock)
         {
+            if (!_projectiles.Remove(projectile))
+                return;
+
+            Global.World.CollisionManager.UnRegister(projectile);
             _objectCache.Add(projectile);
-            if (_projectiles.Contains(projectile))
-                _projectiles.Remove(projectile);
         }
     }
 

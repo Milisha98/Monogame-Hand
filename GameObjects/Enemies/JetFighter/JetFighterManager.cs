@@ -27,6 +27,7 @@ internal class JetFighterManager : ILoadContent, IUpdate, IDraw
     public void Unregister(JetFighter jetFighter)
     {
         JetFighters.TryRemove(jetFighter, out _);
+        Global.World.CollisionManager.UnRegister(jetFighter);
         Global.World.SleepManager.Unregister(jetFighter);
     }
 

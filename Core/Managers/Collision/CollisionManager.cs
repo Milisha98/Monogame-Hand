@@ -19,12 +19,10 @@ public class CollisionManager : IUpdate, IDraw
 
     public void UnRegister(ICollision collision)
     {
-        if (collision.IsHot)
-            _hot.Remove(collision);
-        else
-            _cold.Remove(collision);
+        _hot.Remove(collision);
+        _cold.Remove(collision);
     }
-    
+
     public ICollision CheckCollision(ICollision a)
     { 
         ICollision b = CheckClaytonsCollision(a);
@@ -82,6 +80,7 @@ public class CollisionManager : IUpdate, IDraw
 
     public ICollision CheckClaytonsCollision(ICollision a)
     {
+        if (a == null) return null;
         foreach (var c in _cold)
             if (c.Clayton.Intersects(a.Clayton))
                 return c;
@@ -218,6 +217,8 @@ public class CollisionManager : IUpdate, IDraw
         var hotObjects = _hot.ToList(); // Create snapshot to avoid collection modification
         foreach (var hot in hotObjects)
         {
+            if (hot == null) continue;
+
             var collision = CheckCollision(hot);
             if (collision != null)
             {
